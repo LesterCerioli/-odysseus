@@ -108,6 +108,13 @@ in
       command =
         let
           data = "${cfg.dataDir}/data";
+          adminEnv =
+            lib.optionalString (cfg.adminUser != null) ''
+              export ODYSSEUS_ADMIN_USER="${cfg.adminUser}"
+            ''
+            + lib.optionalString (cfg.adminPasswordFile != null) ''
+              export ODYSSEUS_ADMIN_PASSWORD="$(cat ${cfg.adminPasswordFile})"
+            '';
         in
         ''
           #!/bin/sh
@@ -128,6 +135,7 @@ in
 
           # First-time setup: create admin user
           if [ ! -f "${data}/auth.json" ]; then
+            ${adminEnv}
             ODYSSEUS_DATA_DIR="${data}" \
               ${cfg.package}/bin/odysseus-setup
           fi

@@ -68,6 +68,28 @@
         touch $out
       '';
 
+  aarch64-linux.nixos-module =
+    let
+      system = "aarch64-linux";
+      pkgs = import nixpkgs { inherit system; };
+    in
+    pkgs.testers.nixosTest {
+      name = "odysseus-nixos-module-aarch64";
+      nodes.machine = {
+        imports = [ self.nixosModules.default ];
+        services.odysseus = {
+          enable = true;
+          host = "0.0.0.0";
+        };
+      };
+      testScript = ''
+        machine.wait_for_unit("odysseus.service")
+        machine.wait_for_open_port(7000)
+        response = machine.succeed("curl -sfL http://localhost:7000")
+        assert response != "", "Expected non-empty response from Odysseus"
+      '';
+    };
+
   aarch64-darwin.darwin-module =
     let
       system = "aarch64-darwin";

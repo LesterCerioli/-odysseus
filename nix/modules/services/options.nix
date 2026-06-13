@@ -118,6 +118,25 @@ in
     default = "odysseus";
   };
 
+  adminUser = mkOption {
+    type = types.nullOr types.str;
+    default = null;
+    description = ''
+      Admin username. If set, passed as ODYSSEUS_ADMIN_USER to skip
+      the interactive setup prompt.
+    '';
+  };
+
+  adminPasswordFile = mkOption {
+    type = types.nullOr types.path;
+    default = null;
+    description = ''
+      Path to a file containing the admin password. If set, passed as
+      ODYSSEUS_ADMIN_PASSWORD to skip the interactive setup prompt.
+      Use a path under /run/secrets or similar.
+    '';
+  };
+
   environmentFile = mkOption {
     type = types.nullOr types.path;
     default = null;
